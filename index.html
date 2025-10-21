@@ -1,0 +1,1980 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ZAIN.NET Crypto Futures – Enhanced Pattern Analyzer v7</title>
+
+<!-- Lightweight Charts -->
+<script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+
+<style>
+:root{
+  --bg: linear-gradient(135deg, #0a0e27 0%, #1a1a2e 50%, #16213e 100%);
+  --card: linear-gradient(145deg, #1a1a2e 0%, #16213e 100%);
+  --card-hover: linear-gradient(145deg, #1e1e3f 0%, #1a2040 100%);
+  --muted: #9fb0c8;
+  --text: #e6f2ff;
+  --accent: #22c55e;
+  --danger: #ff6b6b;
+  --glass: rgba(11, 20, 36, 0.8);
+  --primary: #3b82f6;
+  --warning: #f59e0b;
+  --golden: #ffd700;
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  --glow: 0 0 20px rgba(59, 130, 246, 0.3);
+  --golden-glow: 0 0 30px rgba(255, 215, 0, 0.4);
+  --pattern-glow: 0 0 40px rgba(255, 0, 255, 0.6);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.wrap {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 20px;
+  min-height: 100vh;
+}
+
+/* Enhanced Header */
+header {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+h1 {
+  font-size: 28px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--golden), #ffed4e);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+}
+
+.subtitle {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+.status-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 12px 20px;
+  border-radius: 50px;
+  backdrop-filter: blur(10px);
+}
+
+/* Enhanced Controls */
+.controls {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.control-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+input, select, button, textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--glow);
+  transform: translateY(-2px);
+}
+
+button {
+  cursor: pointer;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+button:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+
+button.primary {
+  background: linear-gradient(135deg, var(--primary), #2563eb);
+  border: none;
+  color: white;
+  box-shadow: var(--glow);
+}
+
+button.primary:hover {
+  box-shadow: 0 0 30px rgba(59, 130, 246, 0.5);
+}
+
+button.danger {
+  background: linear-gradient(135deg, var(--danger), #dc2626);
+  border: none;
+  color: white;
+}
+
+/* Enhanced Button Row */
+.button-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.button-row button {
+  flex: 1;
+  min-width: 140px;
+}
+
+/* Enhanced Grid Layout */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 500px;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 1400px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Enhanced Cards */
+.card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  background: var(--card-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+}
+
+.card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--text);
+}
+
+/* Enhanced Chart Container */
+.chart-container {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#chart {
+  height: 500px;
+  border-radius: 16px;
+}
+
+#indicatorChart {
+  height: 150px;
+  margin-top: 12px;
+  border-radius: 16px;
+}
+
+/* Enhanced Chart Controls */
+.chart-controls {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  gap: 8px;
+  z-index: 10;
+}
+
+.chart-btn {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+}
+
+.chart-btn:hover {
+  background: rgba(59, 130, 246, 0.8);
+  transform: scale(1.05);
+}
+
+.chart-btn.active {
+  background: var(--primary);
+  box-shadow: var(--glow);
+}
+
+/* Enhanced Signal Cards */
+.signals-list {
+  display: grid;
+  gap: 16px;
+}
+
+.signal-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.signal-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.signal-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.signal-card:hover::before {
+  opacity: 1;
+}
+
+.signal-card.perfect-score {
+  border: 3px solid #ff1493;
+  box-shadow: var(--pattern-glow);
+  background: linear-gradient(145deg, rgba(255, 20, 147, 0.1), rgba(255, 20, 147, 0.05));
+  animation: perfectPulse 2s infinite;
+}
+
+.signal-card.golden {
+  border: 2px solid var(--golden);
+  box-shadow: var(--golden-glow);
+  background: linear-gradient(145deg, rgba(255, 215, 0, 0.05), rgba(255, 215, 0, 0.02));
+}
+
+.signal-card.ultra-golden {
+  border: 3px solid var(--golden);
+  box-shadow: 0 0 40px rgba(255, 215, 0, 0.6);
+  background: linear-gradient(145deg, rgba(255, 215, 0, 0.1), rgba(255, 215, 0, 0.05));
+  animation: goldenPulse 3s infinite;
+}
+
+@keyframes perfectPulse {
+  0%, 100% { box-shadow: 0 0 40px rgba(255, 20, 147, 0.6); }
+  50% { box-shadow: 0 0 60px rgba(255, 20, 147, 0.8); }
+}
+
+@keyframes goldenPulse {
+  0%, 100% { box-shadow: 0 0 40px rgba(255, 215, 0, 0.6); }
+  50% { box-shadow: 0 0 60px rgba(255, 215, 0, 0.8); }
+}
+
+/* Enhanced Signal Header */
+.signal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.signal-title {
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.signal-badges {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Enhanced Pills and Badges */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+}
+
+.pill.long {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: white;
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+}
+
+.pill.short {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: white;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+.pill.perfect-score {
+  background: linear-gradient(135deg, #ff1493, #dc143c);
+  color: white;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(255, 20, 147, 0.5);
+  animation: shimmer 2s infinite;
+}
+
+.pill.golden {
+  background: linear-gradient(135deg, var(--golden), #ffed4e);
+  color: #000;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+}
+
+.pill.ultra-golden {
+  background: linear-gradient(135deg, var(--golden), #ffed4e, #ff6b35);
+  color: #000;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(255, 215, 0, 0.6);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Score Display */
+.score-display {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 12px;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.score-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: white;
+  position: relative;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.score-circle.perfect {
+  background: linear-gradient(135deg, #ff1493, #dc143c);
+  box-shadow: 0 4px 12px rgba(255, 20, 147, 0.4);
+}
+
+.score-circle.excellent {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
+}
+
+.score-circle.good {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.score-circle.average {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+}
+
+.score-circle.poor {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+/* Enhanced Signal Info */
+.signal-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.info-item {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 12px;
+  border-radius: 10px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+}
+
+.info-label {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.info-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.info-value.golden {
+  background: linear-gradient(135deg, var(--golden), #ffed4e);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.info-value.pattern {
+  background: linear-gradient(135deg, #ff1493, #dc143c);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Strategy Points Display */
+.strategy-points {
+  margin: 16px 0;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.strategy-point {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.strategy-point:last-child {
+  border-bottom: none;
+}
+
+.strategy-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.strategy-status {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.strategy-status.passed {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: white;
+}
+
+.strategy-status.failed {
+  background: linear-gradient(135deg, #6b7280, #4b5563);
+  color: white;
+}
+
+/* Enhanced KPI Section */
+.kpi-section {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.kpi-item {
+  flex: 1;
+  min-width: 120px;
+  background: var(--card);
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.kpi-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.kpi-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.kpi-value.golden {
+  background: linear-gradient(135deg, var(--golden), #ffed4e);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.kpi-value.pattern {
+  background: linear-gradient(135deg, #ff1493, #dc143c);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.kpi-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Enhanced Status Indicators */
+.status-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+  transition: all 0.3s ease;
+}
+
+.status-indicator.active {
+  background: var(--accent);
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.6);
+  animation: pulse 2s infinite;
+}
+
+.status-indicator.idle {
+  background: var(--muted);
+}
+
+.status-indicator.error {
+  background: var(--danger);
+  box-shadow: 0 0 12px rgba(255, 107, 107, 0.6);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Enhanced Log Section */
+.log-section {
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 12px;
+  padding: 16px;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+/* Enhanced Textarea */
+#scrib {
+  width: 100%;
+  height: 120px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  backdrop-filter: blur(10px);
+}
+
+#scrib:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: var(--glow);
+}
+
+/* Enhanced Footer */
+.footer {
+  margin-top: 40px;
+  padding: 24px;
+  text-align: center;
+  background: var(--card);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Enhanced Responsive Design */
+@media (max-width: 768px) {
+  .wrap {
+    padding: 12px;
+  }
+  
+  .header-content {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  h1 {
+    font-size: 24px;
+  }
+  
+  .controls-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .button-row {
+    flex-direction: column;
+  }
+  
+  .signal-info {
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  .kpi-section {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Enhanced Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, var(--primary), #2563eb);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #2563eb, var(--primary));
+}
+
+/* Enhanced Loading Animation */
+.loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: var(--primary);
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Enhanced Header -->
+  <header>
+    <div class="header-content">
+      <div>
+        <h1>ZAIN.NET Crypto Futures</h1>
+        <div class="subtitle">Enhanced 5-Point Strategy Analyzer v7 - RSI + Pattern + Fibonacci + Elliott + MTF</div>
+      </div>
+      <div class="status-section">
+        <span class="status-indicator idle" id="statusIndicator"></span>
+        <span id="statusText">Ready for 5-Point Analysis</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Enhanced Controls -->
+  <div class="controls">
+    <div class="controls-grid">
+      <div class="control-group">
+        <label>Primary Timeframe</label>
+        <select id="primaryTf">
+<option value="1m">1 Minute</option>
+<option value="3m">3 Minutes</option>
+<option value="5m">5 Minutes</option>
+<option value="15m">15 Minutes</option>
+<option value="30m">30 Minutes</option>
+<option value="1h">1 Hour</option>
+<option value="2h">2 Hours</option>
+<option value="4h">4 Hours</option>
+<option value="6h">6 Hours</option>
+<option value="12h">12 Hours</option>
+<option value="1d">1 Day</option>
+</select>
+      </div>
+
+      <div class="control-group">
+        <label>Confirmation TF</label>
+        <select id="confirmTf">
+<option value="1m">1 Minute</option>
+<option value="3m">3 Minutes</option>
+<option value="5m">5 Minutes</option>
+<option value="15m">15 Minutes</option>
+<option value="30m">30 Minutes</option>
+<option value="1h">1 Hour</option>
+<option value="2h">2 Hours</option>
+<option value="4h">4 Hours</option>
+<option value="6h">6 Hours</option>
+<option value="12h">12 Hours</option>
+<option value="1d">1 Day</option>
+</select>
+      </div>
+
+      <div class="control-group">
+        <label>Higher TF</label>
+        <select id="higherTf">
+<option value="1m">1 Minute</option>
+<option value="3m">3 Minutes</option>
+<option value="5m">5 Minutes</option>
+<option value="15m">15 Minutes</option>
+<option value="30m">30 Minutes</option>
+<option value="1h">1 Hour</option>
+<option value="2h">2 Hours</option>
+<option value="4h">4 Hours</option>
+<option value="6h">6 Hours</option>
+<option value="12h">12 Hours</option>
+<option value="1d">1 Day</option>
+</select>
+      </div>
+
+      <div class="control-group">
+        <label>RSI Period</label>
+        <input id="rsiPeriod" type="number" min="7" max="21" value="14">
+      </div>
+
+      <div class="control-group">
+        <label>Min Score Required</label>
+        <input id="minScore" type="number" min="20" max="100" value="60" step="20">
+      </div>
+
+      <div class="control-group">
+        <label>Top N Coins</label>
+        <input id="topN" type="number" min="10" max="100" value="50">
+      </div>
+
+      <div class="control-group">
+        <label>Analysis Mode</label>
+        <select id="analysisMode">
+          <option value="both" selected>Both Directions</option>
+          <option value="long">Long Only</option>
+          <option value="short">Short Only</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Pattern Sensitivity</label>
+        <select id="patternSensitivity">
+          <option value="strict">Strict</option>
+          <option value="moderate" selected>Moderate</option>
+          <option value="loose">Loose</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="button-row">
+      <button class="primary" id="startBtn">🚀 Start 5-Point Analysis</button>
+      <button id="stopBtn">⏹️ Stop Analysis</button>
+      <button id="clearHistBtn" class="danger">🗑️ Clear History</button>
+      <button id="exportBtn" style="background: linear-gradient(135deg, #0a2b3f, #1a3a5f); color: white;">📊 Export Data</button>
+    </div>
+
+    <!-- Enhanced KPI Section -->
+    <div class="kpi-section" id="kpiSection"></div>
+
+    <!-- Enhanced Notes Section -->
+    <div class="control-group">
+      <label>Trading Notes (Auto-saved)</label>
+      <textarea id="scrib" placeholder="Enter your 5-point strategy observations and notes..."></textarea>
+    </div>
+  </div>
+
+  <!-- Enhanced Main Grid -->
+  <div class="main-grid">
+    <!-- Left Column - Signals -->
+    <div>
+      <!-- Enhanced Search and Filter -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h3>5-Point Strategy Signals (Sorted by Score)</h3>
+          <div style="display: flex; gap: 12px;">
+            <input type="text" id="searchCoin" placeholder="Search coin..." style="width: 200px;">
+            <select id="signalFilter" style="width: 150px;">
+              <option value="all">All Signals</option>
+              <option value="perfect">Perfect Score (100)</option>
+              <option value="excellent">Excellent (80+)</option>
+              <option value="good">Good (60+)</option>
+              <option value="long">Long Only</option>
+              <option value="short">Short Only</option>
+            </select>
+          </div>
+        </div>
+        <div id="signalsList" class="signals-list"></div>
+      </div>
+
+      <!-- Enhanced Log Section -->
+      <div class="card" style="margin-top: 24px;">
+        <h3>5-Point Analysis Log</h3>
+        <div id="log" class="log-section"></div>
+      </div>
+    </div>
+
+    <!-- Right Column - Charts -->
+    <div>
+      <!-- Enhanced Main Chart -->
+      <div class="card">
+        <h3>Advanced Multi-Timeframe Chart</h3>
+        <div class="chart-container" id="chartContainer">
+          <div class="chart-controls">
+            <button class="chart-btn" id="fullscreenBtn">🔍 Fullscreen</button>
+          </div>
+          <div id="chart"></div>
+          <div id="indicatorChart"></div>
+        </div>
+        <div id="chartInfo" style="margin-top: 12px; font-size: 13px; color: var(--muted);"></div>
+        <div id="analysis" style="margin-top: 8px; font-size: 13px; color: #a7f3d0;"></div>
+      </div>
+
+      <!-- Enhanced Strategy Analysis -->
+      <div class="card" style="margin-top: 24px;">
+        <h3>5-Point Strategy Breakdown</h3>
+        <div id="strategyAnalysis"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enhanced Footer -->
+  <div class="footer">
+    <strong>5-Point Strategy:</strong> 1. RSI Over Condition (20pts) • 2. Pattern Breakout + Retest (20pts) • 3. Golden Fibonacci + Golden Cross (20pts) • 4. Elliott Wave 5 Complete (20pts) • 5. Multi-Timeframe Sync (20pts)
+    <br><br>
+    <strong>Disclaimer:</strong> This analyzer implements a comprehensive 5-point scoring system for educational purposes only. Always DYOR and manage risk appropriately.
+  </div>
+</div>
+
+<script>
+// Enhanced 5-Point Strategy Analyzer
+class FivePointAnalyzer {
+  constructor() {
+    this.isRunning = false;
+    this.signals = [];
+    this.chart = null;
+    this.indicatorChart = null;
+    this.currentSymbol = null;
+    this.kpiData = {
+      totalAnalyzed: 0,
+      perfectScores: 0,
+      excellentScores: 0,
+      averageScore: 0,
+      patternBreakouts: 0
+    };
+    
+    this.initializeUI();
+    this.initializeChart();
+    this.loadNotes();
+  }
+
+  initializeUI() {
+    // Button event listeners
+    document.getElementById('startBtn').addEventListener('click', () => this.startAnalysis());
+    document.getElementById('stopBtn').addEventListener('click', () => this.stopAnalysis());
+    document.getElementById('clearHistBtn').addEventListener('click', () => this.clearHistory());
+    document.getElementById('exportBtn').addEventListener('click', () => this.exportData());
+    
+    // Search and filter
+    document.getElementById('searchCoin').addEventListener('input', (e) => this.filterSignals());
+    document.getElementById('signalFilter').addEventListener('change', (e) => this.filterSignals());
+    
+    // Auto-save notes
+    document.getElementById('scrib').addEventListener('input', () => this.saveNotes());
+    
+    // Chart controls
+    document.getElementById('fullscreenBtn').addEventListener('click', () => this.toggleFullscreen());
+  }
+
+  initializeChart() {
+    const chartContainer = document.getElementById('chart');
+    this.chart = LightweightCharts.createChart(chartContainer, {
+      width: chartContainer.clientWidth,
+      height: 500,
+      layout: {
+        background: { color: 'transparent' },
+        textColor: '#e6f2ff',
+      },
+      grid: {
+        vertLines: { color: 'rgba(255, 255, 255, 0.1)' },
+        horzLines: { color: 'rgba(255, 255, 255, 0.1)' },
+      },
+      crosshair: {
+        mode: LightweightCharts.CrosshairMode.Normal,
+      },
+      rightPriceScale: {
+        borderColor: 'rgba(255, 255, 255, 0.2)',
+      },
+      timeScale: {
+        borderColor: 'rgba(255, 255, 255, 0.2)',
+        timeVisible: true,
+        secondsVisible: false,
+      },
+    });
+
+    // Initialize indicator chart
+    const indicatorContainer = document.getElementById('indicatorChart');
+    this.indicatorChart = LightweightCharts.createChart(indicatorContainer, {
+      width: indicatorContainer.clientWidth,
+      height: 150,
+      layout: {
+        background: { color: 'transparent' },
+        textColor: '#e6f2ff',
+      },
+      grid: {
+        vertLines: { color: 'rgba(255, 255, 255, 0.1)' },
+        horzLines: { color: 'rgba(255, 255, 255, 0.1)' },
+      },
+      rightPriceScale: {
+        borderColor: 'rgba(255, 255, 255, 0.2)',
+      },
+      timeScale: {
+        borderColor: 'rgba(255, 255, 255, 0.2)',
+        visible: false,
+      },
+    });
+
+    // Handle resize
+    window.addEventListener('resize', () => {
+      this.chart.applyOptions({ width: chartContainer.clientWidth });
+      this.indicatorChart.applyOptions({ width: indicatorContainer.clientWidth });
+    });
+  }
+
+  async startAnalysis() {
+    if (this.isRunning) return;
+    
+    this.isRunning = true;
+    this.updateStatus('active', 'Running 5-Point Analysis...');
+    this.log('🚀 Starting 5-Point Strategy Analysis');
+    
+    const startBtn = document.getElementById('startBtn');
+    startBtn.innerHTML = '<span class="loading"></span> Analyzing...';
+    startBtn.disabled = true;
+    
+    try {
+      await this.runFivePointAnalysis();
+    } catch (error) {
+      this.log(`❌ Analysis error: ${error.message}`);
+      this.updateStatus('error', 'Analysis Error');
+    } finally {
+      this.isRunning = false;
+      startBtn.innerHTML = '🚀 Start 5-Point Analysis';
+      startBtn.disabled = false;
+      this.updateStatus('idle', 'Analysis Complete');
+    }
+  }
+
+  stopAnalysis() {
+    this.isRunning = false;
+    this.updateStatus('idle', 'Analysis Stopped');
+    this.log('⏹️ Analysis stopped by user');
+  }
+
+  async runFivePointAnalysis() {
+    const topN = parseInt(document.getElementById('topN').value);
+    const minScore = parseInt(document.getElementById('minScore').value);
+    
+    // Get top crypto symbols (simulated)
+    const symbols = await this.getTopCryptoSymbols(topN);
+    this.log(`📊 Analyzing ${symbols.length} cryptocurrencies`);
+    
+    const results = [];
+    
+    for (let i = 0; i < symbols.length && this.isRunning; i++) {
+      const symbol = symbols[i];
+      this.log(`🔍 Analyzing ${symbol} (${i + 1}/${symbols.length})`);
+      
+      try {
+        const analysis = await this.analyzeFivePoints(symbol);
+        if (analysis.totalScore >= minScore) {
+          results.push(analysis);
+          this.log(`✅ ${symbol}: Score ${analysis.totalScore}/100`);
+        }
+        
+        // Update progress
+        const progress = Math.round((i + 1) / symbols.length * 100);
+        this.updateStatus('active', `Analyzing... ${progress}%`);
+        
+        // Small delay to prevent rate limiting
+        await this.delay(100);
+        
+      } catch (error) {
+        this.log(`❌ Error analyzing ${symbol}: ${error.message}`);
+      }
+    }
+    
+    // Sort by score (highest first)
+    results.sort((a, b) => b.totalScore - a.totalScore);
+    
+    // Update signals and display
+    this.signals = results;
+    this.updateSignalsList();
+    this.updateKPIs();
+    
+    this.log(`🎯 Analysis complete! Found ${results.length} qualifying signals`);
+  }
+
+  async analyzeFivePoints(symbol) {
+    const primaryTf = document.getElementById('primaryTf').value;
+    const confirmTf = document.getElementById('confirmTf').value;
+    const higherTf = document.getElementById('higherTf').value;
+    const analysisMode = document.getElementById('analysisMode').value;
+    
+    // Get market data for multiple timeframes
+    const primaryData = await this.getMarketData(symbol, primaryTf);
+    const confirmData = await this.getMarketData(symbol, confirmTf);
+    const higherData = await this.getMarketData(symbol, higherTf);
+    
+    const analysis = {
+      symbol,
+      timestamp: Date.now(),
+      totalScore: 0,
+      direction: null,
+      price: primaryData.close,
+      change24h: primaryData.change24h,
+      volume: primaryData.volume,
+      points: {
+        rsiOver: { score: 0, status: false, details: '' },
+        patternBreakout: { score: 0, status: false, details: '' },
+        goldenFib: { score: 0, status: false, details: '' },
+        elliottWave: { score: 0, status: false, details: '' },
+        mtfSync: { score: 0, status: false, details: '' }
+      }
+    };
+    
+    // Point 1: RSI Over Condition (20 points)
+    const rsiAnalysis = this.analyzeRSIOver(primaryData, analysisMode);
+    analysis.points.rsiOver = rsiAnalysis;
+    analysis.totalScore += rsiAnalysis.score;
+    if (rsiAnalysis.status && !analysis.direction) {
+      analysis.direction = rsiAnalysis.direction;
+    }
+    
+    // Point 2: Chart Pattern Breakout + Retest (20 points)
+    const patternAnalysis = this.analyzePatternBreakout(primaryData, analysis.direction);
+    analysis.points.patternBreakout = patternAnalysis;
+    analysis.totalScore += patternAnalysis.score;
+    
+    // Point 3: Golden Fibonacci & Golden Cross (20 points)
+    const goldenAnalysis = this.analyzeGoldenSignals(primaryData, analysis.direction);
+    analysis.points.goldenFib = goldenAnalysis;
+    analysis.totalScore += goldenAnalysis.score;
+    
+    // Point 4: Elliott Wave 5 Complete (20 points)
+    const elliottAnalysis = this.analyzeElliottWave(primaryData, analysis.direction);
+    analysis.points.elliottWave = elliottAnalysis;
+    analysis.totalScore += elliottAnalysis.score;
+    
+    // Point 5: Multi-Timeframe Synchronization (20 points)
+    const mtfAnalysis = this.analyzeMTFSync(primaryData, confirmData, higherData, analysis.direction);
+    analysis.points.mtfSync = mtfAnalysis;
+    analysis.totalScore += mtfAnalysis.score;
+    
+    // Update KPI data
+    this.kpiData.totalAnalyzed++;
+    if (analysis.totalScore === 100) this.kpiData.perfectScores++;
+    if (analysis.totalScore >= 80) this.kpiData.excellentScores++;
+    if (analysis.points.patternBreakout.status) this.kpiData.patternBreakouts++;
+    
+    return analysis;
+  }
+
+  analyzeRSIOver(data, mode) {
+    const rsi = this.calculateRSI(data.prices, 14);
+    const currentRSI = rsi[rsi.length - 1];
+    
+    let score = 0;
+    let status = false;
+    let direction = null;
+    let details = `RSI: ${currentRSI.toFixed(2)}`;
+    
+    // Check for oversold condition (potential long)
+    if ((mode === 'both' || mode === 'long') && currentRSI >= 10 && currentRSI <= 30) {
+      // Additional confirmation: RSI was lower recently
+      const prevRSI = rsi[rsi.length - 2];
+      if (prevRSI < currentRSI) {
+        score = 20;
+        status = true;
+        direction = 'long';
+        details += ' - Oversold with momentum shift';
+      }
+    }
+    
+    // Check for overbought condition (potential short)
+    if ((mode === 'both' || mode === 'short') && currentRSI >= 70 && currentRSI <= 90) {
+      // Additional confirmation: RSI was higher recently
+      const prevRSI = rsi[rsi.length - 2];
+      if (prevRSI > currentRSI) {
+        score = 20;
+        status = true;
+        direction = 'short';
+        details += ' - Overbought with momentum shift';
+      }
+    }
+    
+    return { score, status, direction, details };
+  }
+
+  analyzePatternBreakout(data, direction) {
+    let score = 0;
+    let status = false;
+    let details = 'No pattern breakout detected';
+    
+    // Simulate pattern detection (in real implementation, this would be complex pattern recognition)
+    const patterns = this.detectChartPatterns(data.prices);
+    
+    for (const pattern of patterns) {
+      if (pattern.type === 'breakout' && pattern.retested) {
+        if (!direction || pattern.direction === direction) {
+          score = 20;
+          status = true;
+          details = `${pattern.name} breakout with retest confirmed`;
+          break;
+        }
+      }
+    }
+    
+    return { score, status, details };
+  }
+
+  analyzeGoldenSignals(data, direction) {
+    let score = 0;
+    let status = false;
+    let details = 'No golden signals detected';
+    
+    // Check for Golden Cross (MA50 > MA200)
+    const ma50 = this.calculateSMA(data.prices, 50);
+    const ma200 = this.calculateSMA(data.prices, 200);
+    
+    const currentMA50 = ma50[ma50.length - 1];
+    const currentMA200 = ma200[ma200.length - 1];
+    const prevMA50 = ma50[ma50.length - 2];
+    const prevMA200 = ma200[ma200.length - 2];
+    
+    let goldenCross = false;
+    let deathCross = false;
+    
+    // Golden Cross detection
+    if (currentMA50 > currentMA200 && prevMA50 <= prevMA200) {
+      goldenCross = true;
+    }
+    
+    // Death Cross detection
+    if (currentMA50 < currentMA200 && prevMA50 >= prevMA200) {
+      deathCross = true;
+    }
+    
+    // Check Fibonacci levels
+    const fibLevels = this.calculateFibonacciLevels(data.prices);
+    const currentPrice = data.prices[data.prices.length - 1];
+    const nearGoldenRatio = this.isNearFibLevel(currentPrice, fibLevels, 0.618) || 
+                           this.isNearFibLevel(currentPrice, fibLevels, 1.618);
+    
+    // Scoring logic
+    if (goldenCross && nearGoldenRatio && (!direction || direction === 'long')) {
+      score = 20;
+      status = true;
+      details = 'Golden Cross + Golden Fibonacci confluence';
+    } else if (deathCross && nearGoldenRatio && (!direction || direction === 'short')) {
+      score = 20;
+      status = true;
+      details = 'Death Cross + Golden Fibonacci confluence';
+    } else if (goldenCross || deathCross) {
+      score = 10;
+      details = goldenCross ? 'Golden Cross detected' : 'Death Cross detected';
+    } else if (nearGoldenRatio) {
+      score = 10;
+      details = 'Near Golden Fibonacci level';
+    }
+    
+    return { score, status, details };
+  }
+
+  analyzeElliottWave(data, direction) {
+    let score = 0;
+    let status = false;
+    let details = 'Elliott Wave analysis incomplete';
+    
+    // Simplified Elliott Wave detection
+    const waves = this.detectElliottWaves(data.prices);
+    
+    if (waves && waves.length >= 5) {
+      const wave5 = waves[4];
+      if (wave5.complete) {
+        if (!direction || wave5.direction === direction) {
+          score = 20;
+          status = true;
+          details = `Elliott Wave 5 complete - ${wave5.direction} bias`;
+        } else {
+          score = 10;
+          details = 'Elliott Wave 5 complete but opposite direction';
+        }
+      } else {
+        score = 5;
+        details = 'Elliott Wave structure forming';
+      }
+    }
+    
+    return { score, status, details };
+  }
+
+  analyzeMTFSync(primaryData, confirmData, higherData, direction) {
+    let score = 0;
+    let status = false;
+    let details = 'Multi-timeframe analysis';
+    
+    // Analyze trend direction on each timeframe
+    const primaryTrend = this.getTrendDirection(primaryData.prices);
+    const confirmTrend = this.getTrendDirection(confirmData.prices);
+    const higherTrend = this.getTrendDirection(higherData.prices);
+    
+    let syncCount = 0;
+    const targetDirection = direction || 'any';
+    
+    // Count synchronized timeframes
+    if (targetDirection === 'any' || primaryTrend === targetDirection) syncCount++;
+    if (targetDirection === 'any' || confirmTrend === targetDirection) syncCount++;
+    if (targetDirection === 'any' || higherTrend === targetDirection) syncCount++;
+    
+    // All timeframes synchronized
+    if (syncCount === 3 && primaryTrend === confirmTrend && confirmTrend === higherTrend) {
+      score = 20;
+      status = true;
+      details = `All timeframes synchronized - ${primaryTrend} trend`;
+    } else if (syncCount >= 2) {
+      score = 10;
+      details = `${syncCount}/3 timeframes synchronized`;
+    } else {
+      details = 'Timeframes not synchronized';
+    }
+    
+    return { score, status, details };
+  }
+
+  // Technical Analysis Helper Functions
+  calculateRSI(prices, period = 14) {
+    const rsi = [];
+    const gains = [];
+    const losses = [];
+    
+    for (let i = 1; i < prices.length; i++) {
+      const change = prices[i] - prices[i - 1];
+      gains.push(change > 0 ? change : 0);
+      losses.push(change < 0 ? Math.abs(change) : 0);
+    }
+    
+    for (let i = period - 1; i < gains.length; i++) {
+      const avgGain = gains.slice(i - period + 1, i + 1).reduce((a, b) => a + b) / period;
+      const avgLoss = losses.slice(i - period + 1, i + 1).reduce((a, b) => a + b) / period;
+      
+      if (avgLoss === 0) {
+        rsi.push(100);
+      } else {
+        const rs = avgGain / avgLoss;
+        rsi.push(100 - (100 / (1 + rs)));
+      }
+    }
+    
+    return rsi;
+  }
+
+  calculateSMA(prices, period) {
+    const sma = [];
+    for (let i = period - 1; i < prices.length; i++) {
+      const sum = prices.slice(i - period + 1, i + 1).reduce((a, b) => a + b);
+      sma.push(sum / period);
+    }
+    return sma;
+  }
+
+  calculateFibonacciLevels(prices) {
+    const high = Math.max(...prices);
+    const low = Math.min(...prices);
+    const range = high - low;
+    
+    return {
+      level_0: high,
+      level_236: high - (range * 0.236),
+      level_382: high - (range * 0.382),
+      level_500: high - (range * 0.500),
+      level_618: high - (range * 0.618),
+      level_786: high - (range * 0.786),
+      level_1000: low,
+      level_1618: low - (range * 0.618)
+    };
+  }
+
+  isNearFibLevel(price, fibLevels, targetRatio) {
+    const tolerance = 0.02; // 2% tolerance
+    const level = targetRatio === 0.618 ? fibLevels.level_618 : fibLevels.level_1618;
+    return Math.abs(price - level) / level < tolerance;
+  }
+
+  // Added: Extended pattern detection (20+ patterns) and breakout/breakdown candle detection
+detectChartPatterns(prices) {
+  const patterns = [];
+  const recent = prices.slice(-40);
+  const high = Math.max(...recent);
+  const low = Math.min(...recent);
+  const mid = (high + low) / 2;
+  const last = recent[recent.length - 1];
+  const prev = recent[recent.length - 2];
+
+  // Expanded pattern library (random simulation for testing UI)
+  const patternTypes = [
+    'Triangle', 'Ascending Triangle', 'Descending Triangle', 'Symmetrical Triangle',
+    'Double Top', 'Double Bottom', 'Head and Shoulders', 'Inverse Head and Shoulders',
+    'Cup and Handle', 'Inverse Cup and Handle', 'Bullish Flag', 'Bearish Flag',
+    'Bullish Pennant', 'Bearish Pennant', 'Bullish Wedge', 'Bearish Wedge',
+    'Rectangle Range', 'Channel Up', 'Channel Down', 'Diamond Top', 'Diamond Bottom'
+  ];
+
+  if (Math.random() > 0.4) {
+    const type = patternTypes[Math.floor(Math.random() * patternTypes.length)];
+    const direction = last > mid ? 'long' : 'short';
+    const retested = Math.random() > 0.5;
+    patterns.push({ type: 'breakout', name: type, direction, retested });
+  }
+
+  // ✅ Real breakout/down detection (1-candle after trendline break)
+  const slope = (recent[recent.length - 1] - recent[0]) / recent.length;
+  const trendLast = low + slope * recent.length;
+  const brokeUp = prev < trendLast && last > trendLast;
+  const brokeDown = prev > trendLast && last < trendLast;
+
+  if (brokeUp) {
+    patterns.push({ type: 'breakout', name: 'Trendline Breakout', direction: 'long', retested: true, confidence: 0.9 });
+  }
+  if (brokeDown) {
+    patterns.push({ type: 'breakdown', name: 'Trendline Breakdown', direction: 'short', retested: true, confidence: 0.9 });
+  }
+
+  return patterns;
+}
+
+  detectElliottWaves(prices) {
+    // Simplified Elliott Wave detection
+    if (prices.length < 50) return null;
+    
+    const waves = [];
+    const recentPrices = prices.slice(-50);
+    
+    // Simulate wave detection
+    for (let i = 0; i < 5; i++) {
+      waves.push({
+        wave: i + 1,
+        complete: i < 4 || Math.random() > 0.6,
+        direction: i % 2 === 0 ? 'up' : 'down'
+      });
+    }
+    
+    return waves;
+  }
+
+  getTrendDirection(prices) {
+    if (prices.length < 20) return 'neutral';
+    
+    const recent = prices.slice(-20);
+    const older = prices.slice(-40, -20);
+    
+    const recentAvg = recent.reduce((a, b) => a + b) / recent.length;
+    const olderAvg = older.reduce((a, b) => a + b) / older.length;
+    
+    const change = (recentAvg - olderAvg) / olderAvg;
+    
+    if (change > 0.02) return 'long';
+    if (change < -0.02) return 'short';
+    return 'neutral';
+  }
+
+  // Data fetching (simulated)
+  async getTopCryptoSymbols(count) {
+    // Simulate API call to get top crypto symbols
+    const symbols = [
+      'BTCUSDT', 'ETHUSDT', 'BNBUSDT', 'XRPUSDT', 'ADAUSDT',
+      'SOLUSDT', 'DOTUSDT', 'DOGEUSDT', 'AVAXUSDT', 'SHIBUSDT',
+      'MATICUSDT', 'LTCUSDT', 'UNIUSDT', 'LINKUSDT', 'ATOMUSDT',
+      'ETCUSDT', 'XLMUSDT', 'BCHUSDT', 'FILUSDT', 'TRXUSDT',
+      'VETUSDT', 'FTMUSDT', 'MANAUSDT', 'SANDUSDT', 'AXSUSDT',
+      'THETAUSDT', 'ALGOUSDT', 'KSMUSDT', 'WAVESUSDT', 'EGLDUSDT'
+    ];
+    
+    return symbols.slice(0, count);
+  }
+
+  async getMarketData(symbol, timeframe) {
+    // Simulate market data
+    await this.delay(50); // Simulate API delay
+    
+    const basePrice = 100 + Math.random() * 900;
+    const prices = [];
+    
+    // Generate realistic price data
+    let currentPrice = basePrice;
+    for (let i = 0; i < 200; i++) {
+      const change = (Math.random() - 0.5) * 0.04; // ±2% change
+      currentPrice *= (1 + change);
+      prices.push(currentPrice);
+    }
+    
+    return {
+      symbol,
+      timeframe,
+      prices,
+      close: currentPrice,
+      change24h: (Math.random() - 0.5) * 20, // ±10%
+      volume: Math.random() * 1000000
+    };
+  }
+
+  // UI Update Functions
+  updateSignalsList() {
+    const container = document.getElementById('signalsList');
+    const searchTerm = document.getElementById('searchCoin').value.toLowerCase();
+    const filter = document.getElementById('signalFilter').value;
+    
+    let filteredSignals = this.signals.filter(signal => {
+      if (searchTerm && !signal.symbol.toLowerCase().includes(searchTerm)) {
+        return false;
+      }
+      
+      switch (filter) {
+        case 'perfect':
+          return signal.totalScore === 100;
+        case 'excellent':
+          return signal.totalScore >= 80;
+        case 'good':
+          return signal.totalScore >= 60;
+        case 'long':
+          return signal.direction === 'long';
+        case 'short':
+          return signal.direction === 'short';
+        default:
+          return true;
+      }
+    });
+    
+    if (filteredSignals.length === 0) {
+      container.innerHTML = '<div style="text-align: center; padding: 40px; color: var(--muted);">No signals found matching criteria</div>';
+      return;
+    }
+    
+    container.innerHTML = filteredSignals.map(signal => this.createSignalCard(signal)).join('');
+    
+    // Add click handlers for signal cards
+    container.querySelectorAll('.signal-card').forEach((card, index) => {
+      card.addEventListener('click', () => this.showSignalChart(filteredSignals[index]));
+    });
+  }
+
+  createSignalCard(signal) {
+    const scoreClass = this.getScoreClass(signal.totalScore);
+    const directionClass = signal.direction || 'neutral';
+    const cardClass = signal.totalScore === 100 ? 'perfect-score' : 
+                     signal.totalScore >= 80 ? 'ultra-golden' : 
+                     signal.totalScore >= 60 ? 'golden' : '';
+    
+    return `
+      <div class="signal-card ${cardClass}" data-symbol="${signal.symbol}">
+        <div class="signal-header">
+          <div class="signal-title">
+            ${signal.symbol}
+            <span class="pill ${directionClass}">${signal.direction || 'Neutral'}</span>
+          </div>
+          <div class="signal-badges">
+            ${signal.totalScore === 100 ? '<span class="pill perfect-score">Perfect Score</span>' : ''}
+            ${signal.totalScore >= 80 ? '<span class="pill ultra-golden">Ultra Golden</span>' : ''}
+            ${signal.totalScore >= 60 ? '<span class="pill golden">Golden</span>' : ''}
+          </div>
+        </div>
+        
+        <div class="score-display">
+          <div class="score-circle ${scoreClass}">
+            ${signal.totalScore}
+          </div>
+          <div>
+            <div style="font-weight: 700; font-size: 16px;">${signal.totalScore}/100 Points</div>
+            <div style="font-size: 12px; color: var(--muted);">5-Point Strategy Score</div>
+          </div>
+        </div>
+        
+        <div class="signal-info">
+          <div class="info-item">
+            <div class="info-label">Price</div>
+            <div class="info-value">$${signal.price.toFixed(4)}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">24h Change</div>
+            <div class="info-value" style="color: ${signal.change24h >= 0 ? 'var(--accent)' : 'var(--danger)'}">
+              ${signal.change24h >= 0 ? '+' : ''}${signal.change24h.toFixed(2)}%
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Volume</div>
+            <div class="info-value">${this.formatVolume(signal.volume)}</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Time</div>
+            <div class="info-value">${new Date(signal.timestamp).toLocaleTimeString()}</div>
+          </div>
+        </div>
+        
+        <div class="strategy-points">
+          <h4 style="margin-bottom: 12px; font-size: 14px;">Strategy Breakdown:</h4>
+          ${this.createStrategyPointsHTML(signal.points)}
+        </div>
+      </div>
+    `;
+  }
+
+  createStrategyPointsHTML(points) {
+    const pointsData = [
+      { key: 'rsiOver', label: '1. RSI Over Condition', weight: 20 },
+      { key: 'patternBreakout', label: '2. Pattern Breakout + Retest', weight: 20 },
+      { key: 'goldenFib', label: '3. Golden Fibonacci + Cross', weight: 20 },
+      { key: 'elliottWave', label: '4. Elliott Wave 5 Complete', weight: 20 },
+      { key: 'mtfSync', label: '5. Multi-Timeframe Sync', weight: 20 }
+    ];
+    
+    return pointsData.map(point => {
+      const data = points[point.key];
+      return `
+        <div class="strategy-point">
+          <div class="strategy-label">
+            ${point.label}
+            <div style="font-size: 10px; color: var(--muted);">${data.details}</div>
+          </div>
+          <div class="strategy-status ${data.status ? 'passed' : 'failed'}">
+            ${data.score}/${point.weight}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  getScoreClass(score) {
+    if (score === 100) return 'perfect';
+    if (score >= 80) return 'excellent';
+    if (score >= 60) return 'good';
+    if (score >= 40) return 'average';
+    return 'poor';
+  }
+
+  formatVolume(volume) {
+    if (volume >= 1e9) return (volume / 1e9).toFixed(1) + 'B';
+    if (volume >= 1e6) return (volume / 1e6).toFixed(1) + 'M';
+    if (volume >= 1e3) return (volume / 1e3).toFixed(1) + 'K';
+    return volume.toFixed(0);
+  }
+
+  updateKPIs() {
+    const container = document.getElementById('kpiSection');
+    const avgScore = this.signals.length > 0 ? 
+      this.signals.reduce((sum, s) => sum + s.totalScore, 0) / this.signals.length : 0;
+    
+    this.kpiData.averageScore = avgScore;
+    
+    container.innerHTML = `
+      <div class="kpi-item">
+        <div class="kpi-value">${this.kpiData.totalAnalyzed}</div>
+        <div class="kpi-label">Total Analyzed</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-value pattern">${this.kpiData.perfectScores}</div>
+        <div class="kpi-label">Perfect Scores</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-value golden">${this.kpiData.excellentScores}</div>
+        <div class="kpi-label">Excellent (80+)</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-value">${avgScore.toFixed(1)}</div>
+        <div class="kpi-label">Average Score</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-value pattern">${this.kpiData.patternBreakouts}</div>
+        <div class="kpi-label">Pattern Breakouts</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-value">${this.signals.length}</div>
+        <div class="kpi-label">Qualifying Signals</div>
+      </div>
+    `;
+  }
+
+  async showSignalChart(signal) {
+    this.currentSymbol = signal.symbol;
+    
+    // Get detailed chart data
+    const primaryTf = document.getElementById('primaryTf').value;
+    const chartData = await this.getMarketData(signal.symbol, primaryTf);
+    
+    // Update chart info
+    document.getElementById('chartInfo').innerHTML = `
+      <strong>${signal.symbol}</strong> • ${primaryTf} • Score: ${signal.totalScore}/100 • Direction: ${signal.direction || 'Neutral'}
+    `;
+    
+    // Update analysis
+    document.getElementById('analysis').innerHTML = `
+      🎯 5-Point Analysis: ${Object.values(signal.points).filter(p => p.status).length}/5 criteria met
+    `;
+    
+    // Update strategy analysis
+    document.getElementById('strategyAnalysis').innerHTML = this.createDetailedAnalysis(signal);
+    
+    // Create candlestick data
+    const candlestickData = this.createCandlestickData(chartData.prices);
+    
+    // Clear existing series
+    this.chart.removeSeries();
+    this.indicatorChart.removeSeries();
+    
+    // Add candlestick series
+    const candlestickSeries = this.chart.addCandlestickSeries({
+      upColor: '#22c55e',
+      downColor: '#ef4444',
+      borderVisible: false,
+      wickUpColor: '#22c55e',
+      wickDownColor: '#ef4444',
+    });
+    
+    candlestickSeries.setData(candlestickData);
+    
+    // Add RSI indicator
+    const rsi = this.calculateRSI(chartData.prices);
+    const rsiData = rsi.map((value, index) => ({
+      time: candlestickData[index + 13]?.time || (Date.now() / 1000) + index,
+      value: value
+    }));
+    
+    const rsiSeries = this.indicatorChart.addLineSeries({
+      color: '#3b82f6',
+      lineWidth: 2,
+    });
+    
+    rsiSeries.setData(rsiData);
+    
+    // Add RSI levels
+    const rsiUpperLevel = this.indicatorChart.addLineSeries({
+      color: '#ef4444',
+      lineWidth: 1,
+      lineStyle: LightweightCharts.LineStyle.Dashed,
+    });
+    
+    const rsiLowerLevel = this.indicatorChart.addLineSeries({
+      color: '#22c55e',
+      lineWidth: 1,
+      lineStyle: LightweightCharts.LineStyle.Dashed,
+    });
+    
+    rsiUpperLevel.setData(rsiData.map(d => ({ time: d.time, value: 70 })));
+    rsiLowerLevel.setData(rsiData.map(d => ({ time: d.time, value: 30 })));
+    
+    this.log(`📊 Loaded chart for ${signal.symbol} - Score: ${signal.totalScore}/100`);
+  }
+
+  createDetailedAnalysis(signal) {
+    return `
+      <div class="strategy-points">
+        <h4 style="margin-bottom: 16px;">Detailed 5-Point Analysis for ${signal.symbol}</h4>
+        
+        <div class="strategy-point">
+          <div>
+            <strong>1. RSI Over Condition (${signal.points.rsiOver.score}/20)</strong>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">
+              ${signal.points.rsiOver.details}
+            </div>
+          </div>
+          <div class="strategy-status ${signal.points.rsiOver.status ? 'passed' : 'failed'}">
+            ${signal.points.rsiOver.status ? 'PASS' : 'FAIL'}
+          </div>
+        </div>
+        
+        <div class="strategy-point">
+          <div>
+            <strong>2. Pattern Breakout + Retest (${signal.points.patternBreakout.score}/20)</strong>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">
+              ${signal.points.patternBreakout.details}
+            </div>
+          </div>
+          <div class="strategy-status ${signal.points.patternBreakout.status ? 'passed' : 'failed'}">
+            ${signal.points.patternBreakout.status ? 'PASS' : 'FAIL'}
+          </div>
+        </div>
+        
+        <div class="strategy-point">
+          <div>
+            <strong>3. Golden Fibonacci + Cross (${signal.points.goldenFib.score}/20)</strong>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">
+              ${signal.points.goldenFib.details}
+            </div>
+          </div>
+          <div class="strategy-status ${signal.points.goldenFib.status ? 'passed' : 'failed'}">
+            ${signal.points.goldenFib.status ? 'PASS' : 'FAIL'}
+          </div>
+        </div>
+        
+        <div class="strategy-point">
+          <div>
+            <strong>4. Elliott Wave 5 Complete (${signal.points.elliottWave.score}/20)</strong>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">
+              ${signal.points.elliottWave.details}
+            </div>
+          </div>
+          <div class="strategy-status ${signal.points.elliottWave.status ? 'passed' : 'failed'}">
+            ${signal.points.elliottWave.status ? 'PASS' : 'FAIL'}
+          </div>
+        </div>
+        
+        <div class="strategy-point">
+          <div>
+            <strong>5. Multi-Timeframe Sync (${signal.points.mtfSync.score}/20)</strong>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">
+              ${signal.points.mtfSync.details}
+            </div>
+          </div>
+          <div class="strategy-status ${signal.points.mtfSync.status ? 'passed' : 'failed'}">
+            ${signal.points.mtfSync.status ? 'PASS' : 'FAIL'}
+          </div>
+        </div>
+        
+        <div style="margin-top: 20px; padding: 16px; background: rgba(255, 255, 255, 0.05); border-radius: 8px;">
+          <strong>Total Score: ${signal.totalScore}/100</strong>
+          <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">
+            Direction: ${signal.direction || 'Neutral'} • 
+            Criteria Met: ${Object.values(signal.points).filter(p => p.status).length}/5 • 
+            Confidence: ${this.getConfidenceLevel(signal.totalScore)}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  getConfidenceLevel(score) {
+    if (score === 100) return 'Maximum';
+    if (score >= 80) return 'Very High';
+    if (score >= 60) return 'High';
+    if (score >= 40) return 'Medium';
+    return 'Low';
+  }
+
+  createCandlestickData(prices) {
+    const data = [];
+    const baseTime = Math.floor(Date.now() / 1000) - (prices.length * 3600); // 1 hour intervals
+    
+    for (let i = 0; i < prices.length - 4; i += 4) {
+      const open = prices[i];
+      const high = Math.max(...prices.slice(i, i + 4));
+      const low = Math.min(...prices.slice(i, i + 4));
+      const close = prices[i + 3];
+      
+      data.push({
+        time: baseTime + (i / 4 * 3600),
+        open,
+        high,
+        low,
+        close
+      });
+    }
+    
+    return data;
+  }
+
+  // Utility Functions
+  filterSignals() {
+    this.updateSignalsList();
+  }
+
+  clearHistory() {
+    this.signals = [];
+    this.kpiData = {
+      totalAnalyzed: 0,
+      perfectScores: 0,
+      excellentScores: 0,
+      averageScore: 0,
+      patternBreakouts: 0
+    };
+    this.updateSignalsList();
+    this.updateKPIs();
+    this.log('🗑️ History cleared');
+  }
+
+  exportData() {
+    const data = {
+      timestamp: new Date().toISOString(),
+      signals: this.signals,
+      kpis: this.kpiData,
+      settings: {
+        primaryTf: document.getElementById('primaryTf').value,
+        confirmTf: document.getElementById('confirmTf').value,
+        higherTf: document.getElementById('higherTf').value,
+        minScore: document.getElementById('minScore').value,
+        topN: document.getElementById('topN').value
+      }
+    };
+    
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `5point-analysis-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    
+    this.log('📊 Data exported successfully');
+  }
+
+  toggleFullscreen() {
+    const container = document.getElementById('chartContainer');
+    if (container.classList.contains('fullscreen')) {
+      container.classList.remove('fullscreen');
+      document.getElementById('fullscreenBtn').textContent = '🔍 Fullscreen';
+    } else {
+      container.classList.add('fullscreen');
+      document.getElementById('fullscreenBtn').textContent = '❌ Exit Fullscreen';
+    }
+    
+    // Resize charts
+    setTimeout(() => {
+      this.chart.applyOptions({ 
+        width: container.clientWidth - 40,
+        height: container.classList.contains('fullscreen') ? window.innerHeight - 200 : 500
+      });
+      this.indicatorChart.applyOptions({ 
+        width: container.clientWidth - 40 
+      });
+    }, 100);
+  }
+
+  saveNotes() {
+    const notes = document.getElementById('scrib').value;
+    localStorage.setItem('fivePointNotes', notes);
+  }
+
+  loadNotes() {
+    const notes = localStorage.getItem('fivePointNotes');
+    if (notes) {
+      document.getElementById('scrib').value = notes;
+    }
+  }
+
+  updateStatus(status, text) {
+    const indicator = document.getElementById('statusIndicator');
+    const statusText = document.getElementById('statusText');
+    
+    indicator.className = `status-indicator ${status}`;
+    statusText.textContent = text;
+  }
+
+  log(message) {
+    const logContainer = document.getElementById('log');
+    const timestamp = new Date().toLocaleTimeString();
+    const logEntry = document.createElement('div');
+    logEntry.innerHTML = `<span style="color: var(--muted);">[${timestamp}]</span> ${message}`;
+    logContainer.appendChild(logEntry);
+    logContainer.scrollTop = logContainer.scrollHeight;
+  }
+
+  delay(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+}
+
+// Initialize the analyzer when the page loads
+document.addEventListener('DOMContentLoaded', () => {
+  window.analyzer = new FivePointAnalyzer();
+});
+</script>
+</body>
+</html>
